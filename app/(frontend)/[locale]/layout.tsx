@@ -3,7 +3,6 @@ import { HydrateClient, getCaller } from '@/trpc/server';
 import { ErrorBoundary } from 'react-error-boundary';
 import { LayoutContent } from '@/components/layout-content';
 import { ErrorView } from '@/components/state-views';
-import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TRPCReactProvider } from '@/trpc/client';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -111,25 +110,18 @@ export default async function LocaleLayout({ children, params }: Readonly<Locale
 
   return (
     <TRPCReactProvider>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        enableSystem
-        disableTransitionOnChange
-      >
-        <NuqsAdapter>
-          <AppProvider>
-            <HydrateClient>
-              <ErrorBoundary fallback={<ErrorView message={getUiMessages(locale).pageError} />}>
-                <LayoutContent globalData={globalData} locale={locale}>
-                  {children}
-                </LayoutContent>
-              </ErrorBoundary>
-            </HydrateClient>
-          </AppProvider>
-        </NuqsAdapter>
-        <Toaster />
-      </ThemeProvider>
+      <NuqsAdapter>
+        <AppProvider>
+          <HydrateClient>
+            <ErrorBoundary fallback={<ErrorView message={getUiMessages(locale).pageError} />}>
+              <LayoutContent globalData={globalData} locale={locale}>
+                {children}
+              </LayoutContent>
+            </ErrorBoundary>
+          </HydrateClient>
+        </AppProvider>
+      </NuqsAdapter>
+      <Toaster />
       <JsonLd data={jsonLd} />
     </TRPCReactProvider>
   );
