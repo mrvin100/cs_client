@@ -3,7 +3,6 @@
 import React from "react";
 import { Navbar } from '@/components/global/navbar';
 import { Footer } from '@/components/global/footer';
-import { ModeToggle } from '@/components/mode-toggle';
 import type { Global } from '@/types';
 
 interface LayoutContentProps {
@@ -38,9 +37,6 @@ export function LayoutContent({ children, globalData, locale }: Readonly<LayoutC
             <Footer footer={footer} locale={locale} />
           </div>
         </div>
-      </div>
-      <div className="fixed bottom-4 right-4 z-60 hidden">
-        <ModeToggle />
       </div>
     </div>
   );

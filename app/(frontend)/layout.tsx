@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Instrument_Serif } from 'next/font/google';
 import { headers } from 'next/headers';
 import './globals.css';
@@ -27,6 +27,11 @@ export const metadata: Metadata = {
   },
 };
 
+/** Light only: form controls and scrollbars stay light in a dark system theme. */
+export const viewport: Viewport = {
+  colorScheme: 'light',
+};
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -39,7 +44,6 @@ export default async function RootLayout({
     <html
       lang={locale}
       className={`${inter.variable} ${instrumentSerif.variable} antialiased`}
-      suppressHydrationWarning
     >
       <body className="font-sans antialiased" suppressHydrationWarning>
         {children}
