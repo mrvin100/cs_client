@@ -73,13 +73,19 @@ export interface Config {
     faqs: Faq;
     logos: Logo;
     media: Media;
+    'gift-editions': GiftEdition;
+    'gift-cards': GiftCard;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'gift-editions': {
+      cards: 'gift-cards';
+    };
+  };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     'product-pages': ProductPagesSelect<false> | ProductPagesSelect<true>;
@@ -87,6 +93,8 @@ export interface Config {
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     logos: LogosSelect<false> | LogosSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'gift-editions': GiftEditionsSelect<false> | GiftEditionsSelect<true>;
+    'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -99,9 +107,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('fr' | 'en') | ('fr' | 'en')[];
   globals: {
     site: Site;
+    'gift-calendar': GiftCalendar;
   };
   globalsSelect: {
     site: SiteSelect<false> | SiteSelect<true>;
+    'gift-calendar': GiftCalendarSelect<false> | GiftCalendarSelect<true>;
   };
   locale: 'fr' | 'en';
   widgets: {
@@ -852,6 +862,142 @@ export interface ProductCtaFinalBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-editions".
+ */
+export interface GiftEdition {
+  id: number;
+  /**
+   * e.g. Noël 2026
+   */
+  name: string;
+  /**
+   * Published: shown on /gift, cards printable and activable.
+   */
+  status: 'draft' | 'published';
+  /**
+   * Private editions (a partner) are not shown on /gift.
+   */
+  visibility: 'public' | 'private';
+  /**
+   * Decor and animation of the page and of the cards.
+   */
+  theme: 'christmas' | 'new_year' | 'anniversary' | 'guinea' | 'cameroon' | 'partner' | 'classic';
+  /**
+   * Set for a national day: the cards are valid only for a company established there.
+   */
+  country?: ('GN' | 'CM') | null;
+  /**
+   * Calendar occasion, if any.
+   */
+  occasion?: string | null;
+  year?: number | null;
+  /**
+   * The /gift page shows the edition from this day.
+   */
+  starts_at: string;
+  /**
+   * Last day the /gift page shows the edition.
+   */
+  ends_at: string;
+  /**
+   * Last day a card can be activated.
+   */
+  claim_until: string;
+  /**
+   * Months the holder has to start the project once the card is activated.
+   */
+  validity_months: number;
+  /**
+   * A short word for this edition, shown on the page.
+   */
+  message?: string | null;
+  /**
+   * Cards of the edition. Raising a count adds cards; lowering it removes none.
+   */
+  allocation: {
+    plan: 'starter' | 'popular';
+    schedule: 'full_time' | 'part_time';
+    /**
+     * 30 days = one month of the plan.
+     */
+    days: number;
+    count: number;
+    id?: string | null;
+  }[];
+  cards?: {
+    docs?: (number | GiftCard)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-cards".
+ */
+export interface GiftCard {
+  id: number;
+  code?: string | null;
+  edition: number | GiftEdition;
+  number: number;
+  /**
+   * Printed on the card: "For Maxime". Setting it marks the card handed over.
+   */
+  recipient_name?: string | null;
+  /**
+   * Printed on the card: "offered by …".
+   */
+  offered_by?: string | null;
+  plan: 'starter' | 'popular';
+  schedule: 'full_time' | 'part_time';
+  days: number;
+  /**
+   * Plan name on the site when the card was created.
+   */
+  plan_name?: string | null;
+  /**
+   * Service credit: monthly price × days / 30, frozen at creation.
+   */
+  value_usd: number;
+  status: 'available' | 'handed_over' | 'claimed' | 'in_progress' | 'used' | 'expired' | 'void';
+  /**
+   * Filled in by the holder when activating the card.
+   */
+  claim?: {
+    name?: string | null;
+    company?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    /**
+     * Who gave the card to the holder.
+     */
+    given_by?: string | null;
+    project?: string | null;
+    claimed_at?: string | null;
+    /**
+     * Last day to start the project.
+     */
+    expires_at?: string | null;
+  };
+  /**
+   * Internal notes, never shown to the holder.
+   */
+  notes?: string | null;
+  history?:
+    | {
+        at: string;
+        event: 'created' | 'handed_over' | 'claimed' | 'status' | 'note';
+        by?: string | null;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -924,6 +1070,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'gift-editions';
+        value: number | GiftEdition;
+      } | null)
+    | ({
+        relationTo: 'gift-cards';
+        value: number | GiftCard;
       } | null)
     | ({
         relationTo: 'users';
@@ -1648,6 +1802,77 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-editions_select".
+ */
+export interface GiftEditionsSelect<T extends boolean = true> {
+  name?: T;
+  status?: T;
+  visibility?: T;
+  theme?: T;
+  country?: T;
+  occasion?: T;
+  year?: T;
+  starts_at?: T;
+  ends_at?: T;
+  claim_until?: T;
+  validity_months?: T;
+  message?: T;
+  allocation?:
+    | T
+    | {
+        plan?: T;
+        schedule?: T;
+        days?: T;
+        count?: T;
+        id?: T;
+      };
+  cards?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-cards_select".
+ */
+export interface GiftCardsSelect<T extends boolean = true> {
+  code?: T;
+  edition?: T;
+  number?: T;
+  recipient_name?: T;
+  offered_by?: T;
+  plan?: T;
+  schedule?: T;
+  days?: T;
+  plan_name?: T;
+  value_usd?: T;
+  status?: T;
+  claim?:
+    | T
+    | {
+        name?: T;
+        company?: T;
+        email?: T;
+        phone?: T;
+        given_by?: T;
+        project?: T;
+        claimed_at?: T;
+        expires_at?: T;
+      };
+  notes?: T;
+  history?:
+    | T
+    | {
+        at?: T;
+        event?: T;
+        by?: T;
+        detail?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -1793,6 +2018,68 @@ export interface Site {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-calendar".
+ */
+export interface GiftCalendar {
+  id: number;
+  occasions?:
+    | {
+        /**
+         * Stable id, e.g. christmas.
+         */
+        key: string;
+        /**
+         * The year is added.
+         */
+        name: string;
+        enabled?: boolean | null;
+        month: number;
+        day: number;
+        /**
+         * Decor and animation of the page and of the cards.
+         */
+        theme: 'christmas' | 'new_year' | 'anniversary' | 'guinea' | 'cameroon' | 'partner' | 'classic';
+        /**
+         * Set for a national day: the cards are valid only for a company established there.
+         */
+        country?: ('GN' | 'CM') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Days before the occasion the draft is created and the page shows it.
+   */
+  lead_days: number;
+  /**
+   * Days after the occasion the page still shows it.
+   */
+  show_days_after: number;
+  /**
+   * Days after the occasion a card can still be activated.
+   */
+  claim_days_after: number;
+  /**
+   * Months the holder has to start the project once the card is activated.
+   */
+  validity_months: number;
+  /**
+   * Cards of the edition. Raising a count adds cards; lowering it removes none.
+   */
+  allocation: {
+    plan: 'starter' | 'popular';
+    schedule: 'full_time' | 'part_time';
+    /**
+     * 30 days = one month of the plan.
+     */
+    days: number;
+    count: number;
+    id?: string | null;
+  }[];
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site_select".
  */
 export interface SiteSelect<T extends boolean = true> {
@@ -1861,6 +2148,40 @@ export interface SiteSelect<T extends boolean = true> {
         contact_email?: T;
         contact_phones?: T;
         cities?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-calendar_select".
+ */
+export interface GiftCalendarSelect<T extends boolean = true> {
+  occasions?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        enabled?: T;
+        month?: T;
+        day?: T;
+        theme?: T;
+        country?: T;
+        id?: T;
+      };
+  lead_days?: T;
+  show_days_after?: T;
+  claim_days_after?: T;
+  validity_months?: T;
+  allocation?:
+    | T
+    | {
+        plan?: T;
+        schedule?: T;
+        days?: T;
+        count?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

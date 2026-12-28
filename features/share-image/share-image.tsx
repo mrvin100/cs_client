@@ -27,6 +27,8 @@ export interface ShareImageInput {
   eyebrow?: string | null;
   /** Colour of the rule above the footer; the brand blue by default. */
   accent?: string | null;
+  /** Colours of a themed image (a gift edition); the site's beige by default. */
+  palette?: { background: string; ink: string; muted: string } | null;
 }
 
 interface ShareImageAssets {
@@ -87,6 +89,7 @@ export async function renderShareImage({
   description,
   eyebrow,
   accent,
+  palette,
 }: ShareImageInput): Promise<ImageResponse> {
   const { serif, sans, wordmark } = await loadAssets();
   const heading = curlApostrophes(title);
@@ -103,7 +106,8 @@ export async function renderShareImage({
           justifyContent: 'space-between',
           padding: '64px 80px 56px',
           backgroundColor: COLORS.surface,
-          color: COLORS.ink,
+          backgroundImage: palette?.background,
+          color: palette?.ink ?? COLORS.ink,
           fontFamily: 'Inter',
         }}
       >
@@ -137,7 +141,7 @@ export async function renderShareImage({
             {heading}
           </div>
           {text ? (
-            <div style={{ display: 'flex', fontSize: 28, lineHeight: 1.4, color: COLORS.inkMuted, maxWidth: 960 }}>
+            <div style={{ display: 'flex', fontSize: 28, lineHeight: 1.4, color: palette?.muted ?? COLORS.inkMuted, maxWidth: 960 }}>
               {text}
             </div>
           ) : null}
@@ -145,7 +149,7 @@ export async function renderShareImage({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div style={{ display: 'flex', height: 3, width: 120, backgroundColor: accent ?? COLORS.brand }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 24, color: COLORS.inkMuted }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 24, color: palette?.muted ?? COLORS.inkMuted }}>
             <span>mrvin100.de</span>
             <span>Conakry · Berlin</span>
           </div>
