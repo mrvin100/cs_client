@@ -209,6 +209,17 @@
   to { transform: translate3d(-56px, -56px, 0); }
 }
 
+/*
+ * Corners of a gift card, shared by the card, its light and its tilt so that
+ * edges and shadows line up. Percentages of an 85 × 55 card give round corners
+ * of the same size at any width (4.5% of 85 = 7% of 55).
+ */
+@layer components {
+  .gift-card-shape {
+    border-radius: 4.5% / 7%;
+  }
+}
+
 /* Holographic light that follows the pointer over a card. */
 .gift-holo {
   background:
