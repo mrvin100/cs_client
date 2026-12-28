@@ -3,6 +3,7 @@ import { listCmsPages } from '@/lib/static-params';
 import { getCaller } from '@/trpc/server';
 import { LOCALES, DEFAULT_LOCALE } from '@/lib/constants';
 import { SITE_URL } from '@/lib/site-url';
+import { giftPagePath } from '@/features/gift';
 
 // Regenerated at most every hour; the CMS reads behind it are also cleared
 // whenever content is saved in the admin (cache tag "cms").
@@ -103,5 +104,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] Failed to fetch product pages:', error);
   }
 
-  return [...homeEntries, ...dynamicEntries, ...productEntries];
+  // Gift cards page — /gift per locale (a card's own page is never listed)
+  const giftAlternates = {
+    ...Object.fromEntries(LOCALES.map((loc) => [loc, `${SITE_URL}${giftPagePath(loc)}`])),
+    'x-default': `${SITE_URL}${giftPagePath(DEFAULT_LOCALE)}`,
+  };
+  const giftEntries: MetadataRoute.Sitemap = LOCALES.map((locale) => ({
+    url: `${SITE_URL}${giftPagePath(locale)}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.6,
+    alternates: { languages: giftAlternates },
+  }));
+
+  return [...homeEntries, ...dynamicEntries, ...productEntries, ...giftEntries];
 }

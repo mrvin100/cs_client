@@ -1,70 +1,83 @@
-### CS-13 — Rare gift cards, dressed for each event
+### CS-13 — Rare gift cards, dressed and animated for each occasion
 
 **Type:** feat  ·  **Repos:** cs_client  ·  **Dependencies:** CS-12 (merged)  ·  **Size:** L
 
 #### Why
 
-MRVIN100 wants to give, on chosen occasions (Christmas, New Year, the company
-anniversary, later a partner's anniversary), a physical card worth several
-thousand dollars of engineering: a dedicated team whose MRVIN100 fees are
-covered for a few months. The card has to feel rare and valuable, be easy to
-hand over in person, and leave a trace of who received it from whom.
+MRVIN100 wants to give, on a few occasions a year, a card that carries a real
+service credit: a dedicated team on the holder's project, without MRVIN100
+fees, for a set time. The card must feel rare and valuable, live on screen
+(snow at Christmas, the national colours on a national day), print well to be
+handed over in person, share well as a link, and leave a trace of who
+received it from whom. The team's only job should be to publish.
 
 #### Decision
 
-Product owner decisions, 27 December 2026:
+Product owner decisions, 27 and 28 December 2026:
 
-- **Editions, few cards.** An edition (for example "Noël 2026") has a name, a
-  theme, dates and a small number of numbered cards (default 3: 1 Popular,
-  2 Starter). Cards are printed and handed over in person.
-- **Lower plans only.** A card covers the MRVIN100 fees of the Starter or
-  Popular plan, part-time or full-time, for 1 to 3 months. Its value is the
-  plan's monthly price on the site × the months, frozen when the card is
-  created (2 months full-time: Starter 4,800 $, Popular 11,200 $).
-- **Value fixed at creation, revealed at the scan.** The holder scratches the
-  card on screen to discover what it holds. No public lottery: a draw, when
-  wanted, is done by the admin among the free cards.
-- **First activation wins.** Until it is activated a card can be passed on to
-  another company. Activation asks who gave the card, and records the holder.
-- **Validity.** Activation before the edition's activation deadline, then use
-  within the edition's validity (default 6 months).
-- **What stays with the client** is listed on the page: hosting, licences,
-  third-party services, travel. The card cannot be exchanged for money.
-- **The decor follows the event**, on the page and on the printed card:
-  Christmas, New Year, anniversary, partner, classic. The page shows the
-  current public edition by itself, from its dates.
+- **Recurring occasions, yearly editions.** Christmas (25 Dec), New Year
+  (1 Jan), Guinea Independence Day (2 Oct), Cameroon National Unity Day
+  (20 May), and the MRVIN100 anniversary once its date is set. Each year an
+  occasion gets its own edition ("Noël 2026", "Noël 2027"…).
+- **Created alone, published by a person.** 14 days before an occasion, the
+  edition of the year is created as a draft with its cards; the admin
+  dashboard signals it; an editor writes each card's recipient and publishes.
+  Partner editions can still be created by hand.
+- **Three cards, one month each.** By default 2 Starter and 1 Popular, full
+  time, 30 days. The duration is set in days per edition (15, 20, 30…).
+- **A dollar service credit.** A card shows "$2,400 in service credit": the
+  plan's monthly price on the site × days / 30, frozen when the card is
+  created. Value fixed at creation, revealed when the holder scratches the
+  card on screen. No public lottery: the admin can draw a free card.
+- **National editions are national.** A Guinea or Cameroon card is valid only
+  for a company established in that country: the card says so and the
+  activation asks the holder to confirm it.
+- **Personal and sealed.** A card can carry "For Maxime · offered by
+  [company]". Its QR code, under a scratch-off sticker, opens the card's page.
+- **First activation wins.** Until activated a card can be passed on.
+  Activation records the holder and who gave the card; then 6 months to start
+  the project.
+- **Two print formats**, chosen at each print: business card 85 × 55 mm, or a
+  third of A4, 99 × 210 mm, for a DL envelope.
 
 Technical choices:
 
-- **CMS collections** `gift-editions` and `gift-cards`, readable by editors
-  only. Saving an edition creates its missing cards (never deletes one).
-- **Codes** of 12 random characters (60 bits, unambiguous alphabet), printed
-  with a QR code to `/<locale>/gift/<code>`; card pages are not indexed.
-- **History**: every card keeps a dated list of events (created, handed over,
-  activated, status changes), filled by the server.
-- **Print**: `/print/gift/<code>` renders the front and back at 85 × 55 mm
-  for editors signed in to the admin; the browser saves it as PDF.
-- **Draw**: a button on the edition opens a random free card.
+- **CMS**: global `gift-calendar` (occasions, lead time, default cards),
+  collections `gift-editions` (draft/published) and `gift-cards`, editors
+  only. Saving an edition creates its missing cards, never deletes one.
+- **No scheduler**: the admin dashboard creates the upcoming editions when it
+  is opened (idempotent: one edition per occasion and year).
+- **Animation**: a 2D canvas of light particles per theme, paused off screen
+  and in a hidden tab, absent with reduced motion; a pointer tilt and a foil
+  sheen on the cards.
+- **Codes** of 12 random characters (60 bits, unambiguous alphabet); card
+  pages are personal and not indexed. Draft editions do not exist publicly.
+- **Share images** in the edition's decor; a card's image shows the greeting,
+  never the credit.
+- **History**: every card keeps a dated list of events, filled by the server.
 
 #### Acceptance criteria
 
-- [ ] An edition saved in the admin creates its numbered cards with code and
-      frozen value
-- [ ] `/fr/gift` and `/en/gift` show the current edition dressed for its event,
-      or the next one, and a field to check a card
-- [ ] Scanning a card shows its edition and number, lets the holder reveal the
-      value, then activate it once; a second activation is refused
-- [ ] The card keeps the giver, the holder and a dated history
-- [ ] The print page gives a clean front and back at business card size,
-      dressed for the edition's event, with a working QR code
-- [ ] The admin can draw a random free card
-- [ ] Every text in French and English; keyboard usable; reduced motion
-      respected
-- [ ] Checked on desktop and phone, in both languages
+- [x] Opening the admin creates the editions of the coming occasions as drafts
+      with their numbered cards, once, and lists the drafts to publish
+- [x] A card's credit follows the site's prices and its days, frozen at creation
+- [x] `/fr/gift` and `/en/gift` show the published edition on show, animated in
+      its decor, with its cards, or the next one; and a field to open a card
+- [x] A card's page greets the recipient, reveals the credit by scratching,
+      activates once; a second activation is refused
+- [x] A national card refuses an activation without the country confirmation
+- [x] The card keeps the recipient, the giver, the holder and a dated history
+- [x] The print page gives front and back in both formats with a working QR
+      code, for signed-in editors only
+- [x] The admin can draw a random free card
+- [x] Share previews for `/gift` and for a card; `/gift` in the sitemap
+- [x] Every text in French and English; reduced motion respected
+- [x] Checked on desktop and phone, in both languages
 
 #### Out of scope
 
 - E-mail notification of an activation (no mail provider yet)
 - Online sale of cards; cards for the Premium plan
 - A link in the navigation: the page is reached by the card's QR code
+- Client birthdays and partnership anniversaries as automatic occasions
 - Legal review of the card conditions (draft, to be validated by counsel)
