@@ -7,11 +7,14 @@ import { fr } from '@payloadcms/translations/languages/fr';
 import { buildConfig } from 'payload';
 import { Apps } from './cms/collections/apps';
 import { Faqs } from './cms/collections/faqs';
+import { GiftCards } from './cms/collections/gift-cards';
+import { GiftEditions } from './cms/collections/gift-editions';
 import { Logos } from './cms/collections/logos';
 import { Media } from './cms/collections/media';
 import { Pages } from './cms/collections/pages';
 import { ProductPages } from './cms/collections/product-pages';
 import { Users } from './cms/collections/users';
+import { GiftCalendar } from './cms/globals/gift-calendar';
 import { Site } from './cms/globals/site';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from './lib/constants';
 
@@ -24,6 +27,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: dirname },
+    components: { beforeDashboard: ['@/cms/components/gift-dashboard-notice#GiftDashboardNotice'] },
     meta: { titleSuffix: ' — MRVIN100' },
   },
   i18n: {
@@ -35,8 +39,8 @@ export default buildConfig({
     defaultLocale: DEFAULT_LOCALE,
     fallback: true,
   },
-  collections: [Pages, ProductPages, Apps, Faqs, Logos, Media, Users],
-  globals: [Site],
+  collections: [Pages, ProductPages, Apps, Faqs, Logos, Media, GiftEditions, GiftCards, Users],
+  globals: [Site, GiftCalendar],
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, 'cms/payload-types.ts') },
   db: postgresAdapter({

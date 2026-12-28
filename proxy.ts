@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { LOCALES, DEFAULT_LOCALE } from '@/lib/constants';
+import { PRINT_PREFIX } from '@/features/gift/paths';
 
 function getLocale(request: NextRequest): string {
   const acceptLanguage = request.headers.get('accept-language');
@@ -19,6 +20,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith('/api/') ||
     pathname === '/admin' ||
     pathname.startsWith('/admin/') ||
+    pathname.startsWith(PRINT_PREFIX) ||
     pathname.startsWith('/_next/') ||
     pathname.startsWith('/static/') ||
     pathname.includes('.')
@@ -43,6 +45,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // The Payload admin (/admin) is not localized.
-  matcher: ['/((?!api|admin|_next|static|.*\\..*).*)'],
+  // The Payload admin (/admin) and the print pages (/print) are not localized.
+  matcher: ['/((?!api|admin|print|_next|static|.*\\..*).*)'],
 };
