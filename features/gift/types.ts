@@ -19,6 +19,8 @@ export interface PublicEdition {
   country: GiftCountry | null;
   kinds: PublicCardKind[];
   message: string | null;
+  /** Day of the occasion, for the countdown. */
+  eventDate: string | null;
   startsAt: string;
   claimUntil: string;
   validityMonths: number;

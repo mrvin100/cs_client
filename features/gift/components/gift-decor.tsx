@@ -1,5 +1,9 @@
 import type { GiftTheme } from '../constants';
 import { GIFT_PALETTES } from '../themes';
+import { MotifGroup, PATTERN_TILE_SIZE, PatternTile } from './gift-motifs';
+
+/** Main motif in the right half of the card, clear of the badge and the number. */
+const CARD_MOTIF = { x: 244, y: 64, size: 84 };
 
 interface GiftDecorProps {
   theme: GiftTheme;
@@ -8,7 +12,10 @@ interface GiftDecorProps {
 
 /** Ornaments of an edition, drawn in a 340 × 220 box and stretched over their container. */
 export function GiftDecor({ theme, className }: Readonly<GiftDecorProps>) {
-  const { accent, ornament } = GIFT_PALETTES[theme];
+  const { accent, ornament, pattern, motifs } = GIFT_PALETTES[theme];
+  // The same theme always draws the same pattern, so cards sharing a page can share its id.
+  const patternId = `gift-pattern-${theme}`;
+  const showMotif = !['christmas', 'new_year'].includes(theme);
   return (
     <svg
       aria-hidden="true"
@@ -17,6 +24,19 @@ export function GiftDecor({ theme, className }: Readonly<GiftDecorProps>) {
       viewBox="0 0 340 220"
       xmlns="http://www.w3.org/2000/svg"
     >
+      {pattern && (
+        <>
+          <defs>
+            <pattern height={PATTERN_TILE_SIZE / 2} id={patternId} patternUnits="userSpaceOnUse" width={PATTERN_TILE_SIZE / 2}>
+              <g transform="scale(0.5)">
+                <PatternTile color={ornament} name={pattern} />
+              </g>
+            </pattern>
+          </defs>
+          <rect fill={`url(#${patternId})`} height="220" opacity="0.14" width="340" />
+        </>
+      )}
+      {showMotif && <MotifGroup {...CARD_MOTIF} color={accent} name={motifs[0]} opacity={0.32} />}
       {theme === 'christmas' && <Christmas accent={accent} ornament={ornament} />}
       {theme === 'new_year' && <NewYear accent={accent} ornament={ornament} />}
       {theme === 'anniversary' && <Anniversary accent={accent} ornament={ornament} />}
@@ -114,27 +134,9 @@ function NewYear({ accent, ornament }: Colours) {
   );
 }
 
-function Anniversary({ accent, ornament }: Colours) {
-  const leaves = Array.from({ length: 7 }, (_, i) => i);
+function Anniversary({ ornament }: Colours) {
   return (
     <>
-      {/* Laurel branches around the right side. */}
-      {[1, -1].map((side) => (
-        <g key={side} opacity="0.55" transform={`translate(290 110) scale(0.6 ${0.6 * side})`}>
-          <path d="M0 96 C 34 70 44 34 30 0" fill="none" stroke={accent} strokeWidth="1.4" />
-          {leaves.map((i) => (
-            <ellipse
-              cx={30 + Math.sin(i / 2.2) * 12}
-              cy={90 - i * 13}
-              fill={accent}
-              key={i}
-              rx="3.2"
-              ry="8"
-              transform={`rotate(${-40 + i * 6} ${30 + Math.sin(i / 2.2) * 12} ${90 - i * 13})`}
-            />
-          ))}
-        </g>
-      ))}
       {[
         [40, 28],
         [72, 196],
