@@ -43,7 +43,7 @@ export function GiftCardFace({
   const palette = GIFT_PALETTES[theme];
   return (
     <div
-      className={cn('gift-card @container relative aspect-[85/55] w-full overflow-hidden rounded-[4cqw] select-none', className)}
+      className={cn('gift-card @container relative aspect-[85/55] w-full gift-card-shape overflow-hidden select-none', className)}
       style={{ background: palette.surface, color: palette.ink }}
     >
       <GiftDecor className="absolute inset-0 h-full w-full" theme={theme} />

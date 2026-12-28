@@ -38,13 +38,13 @@ export function GiftCardTilt({ children, className, idle = false }: Readonly<Gif
 
   return (
     <div
-      className={cn('gift-tilt relative transition-transform duration-300 ease-out will-change-transform', idle && 'gift-tilt-idle', className)}
+      className={cn('gift-tilt gift-card-shape relative transition-transform duration-300 ease-out will-change-transform', idle && 'gift-tilt-idle', className)}
       onPointerLeave={leave}
       onPointerMove={move}
       ref={ref}
     >
       {children}
-      <span aria-hidden="true" className="gift-holo pointer-events-none absolute inset-0 rounded-[4%/6.2%]" />
+      <span aria-hidden="true" className="gift-holo gift-card-shape pointer-events-none absolute inset-0" />
     </div>
   );
 }
