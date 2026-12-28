@@ -8,14 +8,14 @@ export interface GiftMessages {
   themes: Record<GiftTheme, string>;
   countries: Record<GiftCountry, string>;
   countryOnly: (country: string) => string;
-  heading: string;
-  intro: string;
-  kind: (count: number, plan: string, terms: string, credit: string) => string;
-  freeCards: (free: number, total: number) => string;
-  allHandedOver: string;
+  heading: (total: number) => string;
+  offer: (duration: string) => string;
+  left: (free: number) => string;
+  countdown: { label: (name: string) => string; units: { days: string; hours: string; minutes: string; seconds: string } };
   upcoming: (name: string, date: string) => string;
   noEdition: string;
-  check: { title: string; text: string; label: string; placeholder: string; submit: string };
+  check: { title: string; label: string; placeholder: string; submit: string };
+  conditions: string;
   covered: { title: string; items: string[] };
   notCovered: { title: string; items: string[] };
   steps: { title: string; items: string[] };
@@ -96,55 +96,43 @@ export const GIFT_MESSAGES: Record<Locale, GiftMessages> = {
     },
     countries: { GN: 'Guinée', CM: 'Cameroun' },
     countryOnly: (country) => `Valable pour une entreprise établie en ${country}`,
-    heading: 'Une carte rare, offerte en main propre',
-    intro:
-      'Quelques cartes par an, numérotées, offertes par MRVIN100 à des personnes et des entreprises choisies. Chacune porte un crédit de service : une équipe dédiée sur votre projet, sans payer les frais MRVIN100.',
-    kind: (count, plan, terms, credit) =>
-      `${count === 1 ? '1 carte' : `${count} cartes`} ${plan} · ${terms} · ${credit}`,
-    freeCards: (free, total) =>
-      free === 1 ? `Plus qu’1 carte sur ${total} à offrir` : `${free} cartes sur ${total} encore à offrir`,
-    allHandedOver: 'Toutes les cartes de cette édition ont trouvé leur destinataire.',
-    upcoming: (name, date) => `Prochaine édition : ${name}, à partir du ${date}.`,
-    noEdition: 'Aucune édition en cours. Les cartes sont rares : la prochaine sera annoncée ici.',
+    heading: (total) => (total === 1 ? 'Une carte. Pas une de plus.' : `${total} cartes. Pas une de plus.`),
+    offer: (duration) => `Une équipe dédiée pendant ${duration}. Offerte.`,
+    left: (free) => (free === 0 ? 'Toutes offertes.' : free === 1 ? 'Plus qu’une carte.' : `Plus que ${free} cartes.`),
+    countdown: {
+      label: (name) => `${name} dans`,
+      units: { days: 'jours', hours: 'heures', minutes: 'min', seconds: 's' },
+    },
+    upcoming: (name, date) => `${name} · dès le ${date}`,
+    noEdition: 'Prochaine édition bientôt.',
     check: {
-      title: 'Vous avez reçu une carte ?',
-      text: 'Scannez le QR code au dos, ou saisissez le code imprimé dessous.',
+      title: 'Vous avez une carte ?',
       label: 'Code de la carte',
       placeholder: 'MRV-XXXX-XXXX-XXXX',
-      submit: 'Découvrir ma carte',
+      submit: 'Ouvrir',
     },
+    conditions: 'Conditions',
     covered: {
-      title: 'Ce que couvre le crédit',
+      title: 'Inclus',
       items: [
-        'Les frais de service MRVIN100 du pack de la carte : développeurs dédiés et Success Delivery Manager',
-        'La durée inscrite sur la carte, à temps plein ou à mi-temps',
-        'Le suivi habituel : rapport chaque lundi, démo toutes les deux semaines, remplacement sous 72 h',
+        'Développeurs dédiés et Success Delivery Manager du pack de la carte',
+        'Rapport chaque lundi, démo toutes les deux semaines, remplacement sous 72 h',
       ],
     },
     notCovered: {
-      title: 'Ce qui reste à votre charge',
-      items: [
-        'Hébergement, noms de domaine et licences',
-        'Services tiers : paiement, SMS, cartes, API',
-        'Déplacements et frais sur site',
-        'La suite du projet au-delà du crédit, aux tarifs publiés',
-      ],
+      title: 'À votre charge',
+      items: ['Hébergement, domaines, licences', 'Services tiers (paiement, SMS, API)', 'Déplacements', 'La suite, aux tarifs publiés'],
     },
     steps: {
       title: 'Comment ça marche',
-      items: [
-        'Scannez la carte',
-        'Grattez pour découvrir votre crédit',
-        'Activez-la : la première activation l’emporte',
-        'Nous vous appelons sous 72 h pour cadrer le projet',
-      ],
+      items: ['Scannez', 'Grattez', 'Activez'],
     },
     terms: {
       title: 'Conditions de la carte',
       items: [
         'Une carte s’active une seule fois, au nom d’une seule entreprise.',
         'Avant activation, elle peut être offerte à une autre personne ou entreprise.',
-        'Elle s’active avant la date indiquée, puis le projet démarre dans le délai de validité.',
+        'Elle s’active dans les 90 jours suivant la fête, à la date indiquée au plus tard ; passé ce délai, elle est nulle. Le projet démarre ensuite dans le délai de validité.',
         'Une carte d’édition nationale n’est valable que pour une entreprise établie dans le pays indiqué.',
         'Le crédit n’est ni échangeable contre de l’argent, ni remboursable, ni cumulable.',
         'Le projet est validé lors d’un appel de cadrage ; MRVIN100 peut refuser un projet illégal ou contraire à ses valeurs.',
@@ -241,54 +229,43 @@ export const GIFT_MESSAGES: Record<Locale, GiftMessages> = {
     },
     countries: { GN: 'Guinea', CM: 'Cameroon' },
     countryOnly: (country) => `Valid for a company established in ${country}`,
-    heading: 'A rare card, handed over in person',
-    intro:
-      'A few numbered cards a year, given by MRVIN100 to chosen people and companies. Each one carries a service credit: a dedicated team on your project, without paying MRVIN100 fees.',
-    kind: (count, plan, terms, credit) => `${count === 1 ? '1 card' : `${count} cards`} ${plan} · ${terms} · ${credit}`,
-    freeCards: (free, total) =>
-      free === 1 ? `Only 1 of ${total} cards left to give` : `${free} of ${total} cards still to give`,
-    allHandedOver: 'Every card of this edition has found its holder.',
-    upcoming: (name, date) => `Next edition: ${name}, from ${date}.`,
-    noEdition: 'No edition right now. The cards are rare: the next one will be announced here.',
+    heading: (total) => (total === 1 ? 'One card. Not one more.' : `${total} cards. Not one more.`),
+    offer: (duration) => `A dedicated team for ${duration}. On us.`,
+    left: (free) => (free === 0 ? 'All given.' : free === 1 ? 'One card left.' : `${free} cards left.`),
+    countdown: {
+      label: (name) => `${name} in`,
+      units: { days: 'days', hours: 'hours', minutes: 'min', seconds: 's' },
+    },
+    upcoming: (name, date) => `${name} · from ${date}`,
+    noEdition: 'Next edition soon.',
     check: {
-      title: 'Received a card?',
-      text: 'Scan the QR code on the back, or type the code printed under it.',
+      title: 'Got a card?',
       label: 'Card code',
       placeholder: 'MRV-XXXX-XXXX-XXXX',
-      submit: 'Discover my card',
+      submit: 'Open',
     },
+    conditions: 'Conditions',
     covered: {
-      title: 'What the credit covers',
+      title: 'Included',
       items: [
-        'The MRVIN100 service fees of the card’s plan: dedicated developers and a Success Delivery Manager',
-        'The duration written on the card, full-time or part-time',
-        'The usual follow-up: a report every Monday, a demo every two weeks, replacement within 72 hours',
+        'Dedicated developers and Success Delivery Manager of the card’s plan',
+        'A report every Monday, a demo every two weeks, replacement within 72 hours',
       ],
     },
     notCovered: {
-      title: 'What stays with you',
-      items: [
-        'Hosting, domain names and licences',
-        'Third-party services: payments, SMS, maps, APIs',
-        'Travel and on-site costs',
-        'The project beyond the credit, at the published prices',
-      ],
+      title: 'On you',
+      items: ['Hosting, domains, licences', 'Third-party services (payments, SMS, APIs)', 'Travel', 'What follows, at the published prices'],
     },
     steps: {
       title: 'How it works',
-      items: [
-        'Scan the card',
-        'Scratch it to discover your credit',
-        'Activate it: the first activation wins',
-        'We call you within 72 hours to scope the project',
-      ],
+      items: ['Scan', 'Scratch', 'Activate'],
     },
     terms: {
       title: 'Card conditions',
       items: [
         'A card is activated once, in the name of one company.',
         'Until it is activated, it can be passed on to another person or company.',
-        'It is activated before the date shown, then the project starts within its validity.',
+        'It is activated within 90 days of the occasion, by the date shown at the latest; after that, it is void. The project then starts within its validity.',
         'A national edition card is valid only for a company established in the country shown.',
         'The credit cannot be exchanged for money, refunded or combined.',
         'The project is confirmed during a scoping call; MRVIN100 may decline a project that is unlawful or against its values.',

@@ -199,3 +199,43 @@
 @media (prefers-reduced-motion: reduce) {
   .gift-card-sheen { animation: none; display: none; }
 }
+
+/* Gift cards (CS-14): the textile pattern drifts slowly behind the banner. */
+.gift-pattern-drift {
+  animation: gift-pattern-drift 60s linear infinite;
+}
+@keyframes gift-pattern-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-56px, -56px, 0); }
+}
+
+/* Holographic light that follows the pointer over a card. */
+.gift-holo {
+  background:
+    radial-gradient(circle at var(--gift-x, 50%) var(--gift-y, 30%), rgba(255, 255, 255, 0.28), transparent 45%),
+    linear-gradient(115deg, transparent 30%, rgba(255, 214, 150, 0.16) 45%, rgba(150, 220, 255, 0.14) 55%, transparent 70%);
+  background-size: 100% 100%, 220% 220%;
+  background-position: center, var(--gift-x, 50%) var(--gift-y, 50%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.gift-tilt:hover .gift-holo { opacity: 1; }
+
+/* On touch screens a card sways gently by itself. */
+@media (hover: none) {
+  .gift-tilt-idle { animation: gift-sway 7s ease-in-out infinite; }
+  .gift-tilt-idle .gift-holo { opacity: 0.7; animation: gift-holo-sweep 7s ease-in-out infinite; }
+}
+@keyframes gift-sway {
+  0%, 100% { transform: perspective(900px) rotateY(-5deg) rotateX(2deg); }
+  50% { transform: perspective(900px) rotateY(5deg) rotateX(-2deg); }
+}
+@keyframes gift-holo-sweep {
+  0%, 100% { background-position: center, 0% 50%; }
+  50% { background-position: center, 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-pattern-drift, .gift-tilt-idle, .gift-tilt-idle .gift-holo { animation: none; }
+}

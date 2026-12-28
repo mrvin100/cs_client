@@ -64,6 +64,11 @@ export const GiftEditions: CollectionConfig = {
       type: 'row',
       fields: [
         {
+          name: 'event_date',
+          type: 'date',
+          admin: { description: 'Day of the occasion: the page counts down to it.' },
+        },
+        {
           name: 'starts_at',
           type: 'date',
           required: true,

@@ -1,3 +1,4 @@
+import type { GiftMotif, GiftPattern } from './components/gift-motifs';
 import type { GiftTheme } from './constants';
 
 /** Colours of an edition's decor, shared by the page and the printed card. */
@@ -16,6 +17,10 @@ export interface GiftPalette {
   effect: 'snow' | 'fireworks' | 'confetti' | 'dust';
   /** Colours of the animated particles. */
   particles: string[];
+  /** Textile pattern in watermark, if any. */
+  pattern: GiftPattern | null;
+  /** African motifs of the occasion, the main one first. */
+  motifs: GiftMotif[];
 }
 
 export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
@@ -27,6 +32,8 @@ export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
     ornament: '#B8433F',
     effect: 'snow',
     particles: ['#FFFFFF', '#F7F1E3'],
+    pattern: 'ndop',
+    motifs: ['cowrie', 'star'],
   },
   new_year: {
     surface: 'linear-gradient(135deg, #1B1824 0%, #14121A 55%, #0B0A10 100%)',
@@ -36,6 +43,8 @@ export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
     ornament: '#EAD8A8',
     effect: 'fireworks',
     particles: ['#D8B25A', '#EAD8A8', '#FFFFFF'],
+    pattern: 'bogolan',
+    motifs: ['cowrie', 'star'],
   },
   anniversary: {
     surface: 'linear-gradient(135deg, #49423D 0%, #37322F 60%, #2A2623 100%)',
@@ -45,6 +54,8 @@ export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
     ornament: '#E9C9A8',
     effect: 'confetti',
     particles: ['#D08A52', '#E9C9A8', '#FBFAF9'],
+    pattern: 'bogolan',
+    motifs: ['lion', 'cowrie'],
   },
   guinea: {
     surface: 'linear-gradient(135deg, #2E211A 0%, #211812 60%, #17110D 100%)',
@@ -54,6 +65,8 @@ export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
     ornament: '#CE1126',
     effect: 'confetti',
     particles: ['#CE1126', '#FCD116', '#009460'],
+    pattern: 'lepi',
+    motifs: ['nimba', 'djembe', 'cowrie'],
   },
   cameroon: {
     surface: 'linear-gradient(135deg, #0F4434 0%, #0A3226 60%, #072219 100%)',
@@ -63,6 +76,8 @@ export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
     ornament: '#CE1126',
     effect: 'confetti',
     particles: ['#007A5E', '#CE1126', '#FCD116'],
+    pattern: 'ndop',
+    motifs: ['spider', 'leopard', 'cowrie', 'star'],
   },
   partner: {
     surface: 'linear-gradient(135deg, #FBFAF9 0%, #F4F1EC 100%)',
@@ -72,6 +87,8 @@ export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
     ornament: '#C9B48A',
     effect: 'dust',
     particles: ['#A8834A', '#C9B48A'],
+    pattern: null,
+    motifs: ['cowrie'],
   },
   classic: {
     surface: 'linear-gradient(135deg, #37322F 0%, #2C2826 100%)',
@@ -81,5 +98,7 @@ export const GIFT_PALETTES: Record<GiftTheme, GiftPalette> = {
     ornament: '#8C817A',
     effect: 'dust',
     particles: ['#C9B8A6', '#F7F5F3'],
+    pattern: 'ndop',
+    motifs: ['cowrie'],
   },
 };
