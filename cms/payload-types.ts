@@ -892,6 +892,10 @@ export interface GiftEdition {
   occasion?: string | null;
   year?: number | null;
   /**
+   * Day of the occasion: the page counts down to it.
+   */
+  event_date?: string | null;
+  /**
    * The /gift page shows the edition from this day.
    */
   starts_at: string;
@@ -1812,6 +1816,7 @@ export interface GiftEditionsSelect<T extends boolean = true> {
   country?: T;
   occasion?: T;
   year?: T;
+  event_date?: T;
   starts_at?: T;
   ends_at?: T;
   claim_until?: T;
@@ -2055,7 +2060,7 @@ export interface GiftCalendar {
    */
   show_days_after: number;
   /**
-   * Days after the occasion a card can still be activated.
+   * Days after the occasion a card can still be activated; then it is void.
    */
   claim_days_after: number;
   /**

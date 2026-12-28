@@ -18,6 +18,7 @@ import { GIFT_PALETTES } from '../themes';
 import { claimSchema, type ClaimInput, type PublicCard } from '../types';
 import { GiftCardFace } from './gift-card-face';
 import { GiftCardTilt } from './gift-card-tilt';
+import { GiftStage } from './gift-stage';
 import { ScratchReveal } from './scratch-reveal';
 
 interface GiftCardExperienceProps {
@@ -55,24 +56,29 @@ export function GiftCardExperience({ card, locale, privacyHref }: Readonly<GiftC
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <p className="text-center text-lg text-brand-dark">{t.greeting(current.offeredBy, current.recipient)}</p>
-      <GiftCardTilt>
-        <GiftCardFace
-          animated
-          className="shadow-[0_24px_60px_-24px_rgba(55,50,47,0.55)]"
-          country={edition.country}
-          dedication={current.recipient ? t.dedication(current.recipient, current.offeredBy) : null}
-          edition={t.edition(edition.name)}
-          number={t.number(current.number, edition.total)}
-          theme={edition.theme}
-          themeLabel={messages.themes[edition.theme]}
-          title={t.giftCard}
-        >
-          {revealed ? credit : null}
-        </GiftCardFace>
-      </GiftCardTilt>
+    <>
+      <GiftStage theme={edition.theme}>
+        <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 pt-28 pb-14 text-center sm:px-6 md:pt-36">
+          <p className="font-serif text-3xl leading-tight text-balance sm:text-4xl">{t.greeting(current.offeredBy, current.recipient)}</p>
+          <GiftCardTilt className="w-full" idle>
+            <GiftCardFace
+              animated
+              className="shadow-[0_30px_60px_-24px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
+              country={edition.country}
+              dedication={current.recipient ? t.dedication(current.recipient, current.offeredBy) : null}
+              edition={t.edition(edition.name)}
+              number={t.number(current.number, edition.total)}
+              theme={edition.theme}
+              themeLabel={messages.themes[edition.theme]}
+              title={t.giftCard}
+            >
+              {revealed ? credit : null}
+            </GiftCardFace>
+          </GiftCardTilt>
+        </div>
+      </GiftStage>
 
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-10 sm:px-6">
       {current.state === 'open' ? (
         <ScratchReveal
           className="rounded-2xl"
@@ -108,7 +114,8 @@ export function GiftCardExperience({ card, locale, privacyHref }: Readonly<GiftC
           />
         )
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

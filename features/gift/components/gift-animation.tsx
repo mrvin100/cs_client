@@ -180,6 +180,5 @@ export function GiftAnimation({ theme, density = 0.6, className }: Readonly<Gift
     };
   }, [theme, density, reduceMotion]);
 
-  if (reduceMotion) return null;
   return <canvas aria-hidden="true" className={cn('pointer-events-none absolute inset-0 h-full w-full', className)} ref={canvasRef} />;
 }

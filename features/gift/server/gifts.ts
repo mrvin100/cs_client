@@ -68,6 +68,7 @@ async function toPublicEdition(edition: GiftEdition, locale: Locale, now: number
     // The most valuable cards first.
     kinds: [...kinds.values()].sort((a, b) => b.valueUsd - a.valueUsd),
     message: edition.message ?? null,
+    eventDate: edition.event_date ?? null,
     startsAt: edition.starts_at,
     claimUntil: edition.claim_until,
     validityMonths: edition.validity_months,

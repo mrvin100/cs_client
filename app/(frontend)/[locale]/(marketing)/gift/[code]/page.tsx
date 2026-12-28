@@ -37,16 +37,16 @@ export default async function GiftCardPage({ params }: Readonly<PageProps>) {
   const card = await getCard(code, locale);
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-[1060px] flex-col gap-6 px-4 pt-24 pb-16 sm:px-6 md:pt-36">
+    <main className="flex min-h-[60vh] flex-col pb-16">
       {card ? (
         <GiftCardExperience card={card} locale={locale} privacyHref="/privacy" />
       ) : (
-        <div className="mx-auto max-w-xl rounded-2xl border border-brand-border bg-white p-6 text-center">
+        <div className="mx-auto mt-36 max-w-xl rounded-2xl border border-brand-border bg-white p-6 text-center">
           <h1 className="text-xl font-semibold text-brand-ink">{t.card.notFound.title}</h1>
           <p className="mt-2 text-brand-text">{t.card.notFound.text}</p>
         </div>
       )}
-      <LocaleLink className="mx-auto text-sm text-brand-text underline underline-offset-2" href={`/${GIFT_SEGMENT}`}>
+      <LocaleLink className="mx-auto mt-6 text-sm text-brand-text underline underline-offset-2" href={`/${GIFT_SEGMENT}`}>
         {t.card.back}
       </LocaleLink>
     </main>

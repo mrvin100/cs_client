@@ -32,8 +32,8 @@ export async function renderGiftShareImage(localeParam: string, code?: string) {
 
   const edition = await getShowcaseEdition(locale).catch(() => null);
   return renderShareImage({
-    title: t.heading,
-    description: edition ? `${t.card.edition(edition.name)} · ${t.freeCards(edition.free, edition.total)}` : t.seoDescription,
+    title: edition ? t.heading(edition.total) : t.noEdition,
+    description: edition ? `${t.card.edition(edition.name)} · ${t.left(edition.free)}` : t.seoDescription,
     eyebrow: edition ? t.themes[edition.theme] : t.badge,
     ...palette(edition?.theme ?? 'classic'),
   });
